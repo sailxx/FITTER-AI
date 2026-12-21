@@ -9,9 +9,7 @@
 
 <div align="center">
 
-<br>
-
-<img src="assets/readme/hello-fitter.svg" width="220" alt="Fitter">
+<img src="assets/readme/hello-fitter.svg" width="240" alt="Fitter">
 
 <h1>Fitter</h1>
 
@@ -21,24 +19,31 @@
 
 <sub>Apache 2.0 · Открытый код</sub>
 
-<br>
+<a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app-ru.svg" height="52" alt="Скачать Fitter.apk"></a> <a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot-ru.svg" height="52" alt="Открыть @FitterFoodBot в Telegram"></a> <a href="https://sailxx.github.io/FITTER-AI/ru/"><img src="assets/readme/cta-site-ru.svg" height="52" alt="Сайт FITTER"></a>
 
-<a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app.svg" height="52" alt="Скачать Fitter.apk"></a>
-<a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot.svg" height="52" alt="Открыть @FitterFoodBot в Telegram"></a>
-<a href="https://sailxx.github.io/FITTER-AI/ru/"><img src="assets/readme/cta-site.svg" height="52" alt="Сайт FITTER"></a>
-
-<sub><a href="#-возможности">Возможности</a> · <a href="#-как-это-работает">Как работает</a> · <a href="#-скриншоты">Скриншоты</a> · <a href="https://t.me/arkhitkovv">Связь</a></sub>
+<sub><a href="#-возможности">Возможности</a> · <a href="#-как-это-работает">Как работает</a> · <a href="#-приложение-для-android">Android</a> · <a href="https://t.me/arkhitkovv">Связь</a></sub>
 
 </div>
+
+<p align="center"><img src="assets/readme/journey-ru.svg" width="100%" alt="Фото или текст → оценка ИИ → дневник"></p>
 
 > [!IMPORTANT]
 > **FITTER оценивает калории приблизительно.** Результат по фото зависит от состава и размера порции, а любую запись можно поправить вручную. Бот не заменяет консультацию врача или диетолога.
 
-<p align="center"><img src="assets/readme/journey-ru.svg" width="100%" alt="Фото или текст → оценка ИИ → дневник"></p>
-
 ## 📱 Приложение для Android
 
-**[Скачать Fitter.apk](https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk)** · Android 8.0+
+<p align="center"><img src="assets/readme/android-ru.svg" width="100%" alt="Иллюстрация приложения Fitter: дневник питания в светлой и тёмной темах"></p>
+
+Твой дневник всегда под рукой. Записывай еду прямо в приложении, следи за водой, тренировками и дневной нормой. Всё синхронизируется с ботом.
+
+**[Скачать Fitter.apk](https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk)** · Android 8.0+ · [Что нового](https://github.com/sailxx/FITTER-AI/releases/latest)
+
+1. Установи APK на Android.
+2. Нажми «Войти через Telegram» и получи одноразовый код в боте.
+3. Введи код в приложении и продолжай вести свой дневник.
+
+<details>
+<summary>Все возможности Android и иллюстрации интерфейса</summary>
 
 - Вход по одноразовому коду из бота через «Войти через Telegram»
 - Экран «Сегодня»: кольцо калорий, БЖУ, вода стаканами, таблетки и еда за день
@@ -48,11 +53,9 @@
 - «Советы ИИ»: что съесть сейчас и разбор недели
 - «Тренировки»: дневник занятий — 140+ упражнений для зала и дома, свои упражнения, подходы с весом и повторами, отметка «легко / средне / сложно»
 
-## 📸 Скриншоты
+<p align="center"><img src="assets/readme/screens-ru.svg" width="100%" alt="Экран Сегодня, вода и таблетки в приложении Fitter"></p>
 
-<div align="center" id="-скриншоты">
-  <img src="assets/readme/screens-ru.svg" width="100%" alt="Приложение Fitter для Android: экран «Сегодня» в светлой и тёмной теме, вода, таблетки и еда">
-</div>
+</details>
 
 ## ✨ Возможности
 
@@ -243,7 +246,7 @@ sequenceDiagram
 
 <p align="center"><img src="assets/readme/community-ru.svg" width="100%" alt="Сообщество открытого проекта"></p>
 
-Нашёл ошибку или хочешь предложить фичу? Открой [issue](https://github.com/sailxx/FITTER-AI/issues/new) или напиши автору.
+Нашёл ошибку или хочешь предложить улучшение? Открой [issue](https://github.com/sailxx/FITTER-AI/issues/new) или напиши автору.
 
 <div align="center">
 

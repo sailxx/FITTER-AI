@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="52" viewBox="0 0 170 52" role="img" aria-label="Download APK">
+<style>text{font-family:Arial,"Segoe UI",sans-serif}</style>
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dafa86"/><stop offset="1" stop-color="#a4ed8c"/></linearGradient></defs>
+<rect x=".5" y=".5" width="169" height="51" rx="14" fill="url(#b)" stroke="#dafa86"/>
+<g transform="translate(18 14)" fill="none" stroke="#03210C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></g>
+<text x="50" y="32" font-size="15" font-weight="700" fill="#03210C">Download APK</text>
+</svg>

@@ -9,9 +9,7 @@
 
 <div align="center">
 
-<br>
-
-<img src="assets/readme/hello-fitter.svg" width="220" alt="Fitter">
+<img src="assets/readme/hello-fitter.svg" width="240" alt="Fitter">
 
 <h1>Fitter</h1>
 
@@ -21,26 +19,42 @@
 
 <sub>Apache 2.0 · Open source</sub>
 
-<br>
+<a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app-en.svg" height="52" alt="Download Fitter.apk"></a> <a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot-en.svg" height="52" alt="Open @FitterFoodBot in Telegram"></a> <a href="https://sailxx.github.io/FITTER-AI/"><img src="assets/readme/cta-site-en.svg" height="52" alt="FITTER website"></a>
 
-<a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app.svg" height="52" alt="Download Fitter.apk"></a>
-<a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot.svg" height="52" alt="Open @FitterFoodBot in Telegram"></a>
-<a href="https://sailxx.github.io/FITTER-AI/"><img src="assets/readme/cta-site.svg" height="52" alt="FITTER website"></a>
-
-<sub><a href="#-features">Features</a> · <a href="#-how-it-works">How it works</a> · <a href="#-screenshots">Screenshots</a> · <a href="https://t.me/arkhitkovv">Contact</a></sub>
+<sub><a href="#-features">Features</a> · <a href="#-how-it-works">How it works</a> · <a href="#-android-app">Android</a> · <a href="https://t.me/arkhitkovv">Contact</a></sub>
 
 </div>
+
+<p align="center"><img src="assets/readme/journey-en.svg" width="100%" alt="Photo or text → AI estimates → editable diary"></p>
 
 > [!IMPORTANT]
 > **FITTER estimates calories approximately.** Photo results depend on the ingredients and portion size, and any entry can be corrected by hand. The bot does not replace advice from a doctor or dietitian.
 
-<p align="center"><img src="assets/readme/journey-en.svg" width="100%" alt="Photo or text → AI estimates → editable diary"></p>
+## 📱 Android app
 
-## 📸 Screenshots
+<p align="center"><img src="assets/readme/android-en.svg" width="100%" alt="Illustrated Fitter app preview in light and dark themes"></p>
 
-<div align="center" id="-screenshots">
-  <img src="assets/readme/screens-en.svg" width="100%" alt="Fitter for Android: the Today screen in light and dark themes, water, pills and meals">
-</div>
+Your diary goes wherever you go. Log meals directly in the app, track water, workouts and your daily target, with everything synced to the Telegram bot.
+
+**[Download Fitter.apk](https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk)** · Android 8.0+ · [Release notes](https://github.com/sailxx/FITTER-AI/releases/latest)
+
+1. Install the APK on your Android device.
+2. Tap “Sign in with Telegram” and get a one-time code from the bot.
+3. Enter the code in the app and continue using your diary.
+
+<details>
+<summary>Explore all Android features and app illustrations</summary>
+
+- Today screen with calories, macros, water, pills and meals.
+- Eight customizable widgets: Calories, Today, Water, Macros, Week, Pills, Remaining and Food photo.
+- Log meals by text, camera or gallery image.
+- Live synchronization with the Telegram bot.
+- AI meal suggestions and weekly reviews.
+- Workout journal with 140+ exercises, custom exercises, sets, weights and reps.
+
+<p align="center"><img src="assets/readme/screens-en.svg" width="100%" alt="Fitter Android Today screen, water and pills"></p>
+
+</details>
 
 ## ✨ Features
 
@@ -157,7 +171,7 @@ sequenceDiagram
 
 | Layer | Technology | Why |
 |:---|:---|:---|
-| Interface | Telegram Bot API + Mini App | Everyone already has Telegram, nothing to download |
+| Interface | Telegram Bot API + Mini App + Android | Telegram bot and diary, plus a native Android app |
 | Server | Cloudflare Workers | Free, 24/7, no servers to manage |
 | AI | Google Gemini (Flash / Flash-Lite) | Understands photos, replies in strict JSON |
 | Database | Cloudflare Durable Objects and KV | Consistent diary writes and cached data |

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="52" viewBox="0 0 142 52" role="img" aria-label="Telegram">
+<style>text{font-family:Arial,"Segoe UI",sans-serif}</style>
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28583b"/><stop offset="1" stop-color="#193e2a"/></linearGradient></defs>
+<rect x=".5" y=".5" width="141" height="51" rx="14" fill="url(#b)" stroke="#437650"/>
+<g transform="translate(18 14)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4 3.5 11l6.5 2.5L12.5 20z"/><path d="M10 13.5 20.5 4"/></g>
+<text x="50" y="32" font-size="15" font-weight="700" fill="#FFFFFF">Telegram</text>
+</svg>
