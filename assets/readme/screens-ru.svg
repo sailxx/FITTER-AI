@@ -24,7 +24,7 @@ text{font-family:"G","Segoe UI",system-ui,sans-serif}
 <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
 <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9CF5AE"/><stop offset="1" stop-color="#30D158"/></linearGradient>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0d0d"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcefc7"/><stop offset="1" stop-color="#f9efce"/></linearGradient>
 <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <clipPath id="clip"><rect width="880" height="690" rx="24"/></clipPath>
 </defs>
@@ -50,7 +50,7 @@ text{font-family:"G","Segoe UI",system-ui,sans-serif}
 <circle class="glow" cx="721.5999999999999" cy="120" r="340" fill="url(#g1)"/>
 <circle class="glow2" cx="88" cy="655.5" r="300" fill="url(#g2)"/>
 <rect class="sweep" x="0" y="0" width="308" height="690" fill="url(#sw)"/></g>
-<rect x=".5" y=".5" width="879" height="689" rx="24" fill="none" stroke="#242424"/>
+<rect x=".5" y=".5" width="879" height="689" rx="24" fill="none" stroke="#b9d1a5"/>
 <g class="r"><ellipse cx="440" cy="330" rx="400" ry="300" fill="url(#g1)"/></g><g transform="translate(42.599999999999966 66)"><g class="r" style="animation-delay:0.09s">
 <rect x="0" y="0" width="255.60000000000002" height="532.8000000000001" rx="35.4" fill="#050505" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/>
 <rect x=".7" y=".7" width="254.20000000000002" height="531.4000000000001" rx="34.7" fill="none" stroke="#fff" stroke-opacity=".06"/>
