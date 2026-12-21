@@ -1,10 +1,27 @@
-[English](README.md) · [العربية](README.ar.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Čeština](README.cs.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Ελληνικά](README.el.md) · [Bahasa Indonesia](README.id.md) · [Gaeilge](README.ga.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Polski](README.pl.md) · [Română](README.ro.md) · **Русский** · [Español](README.es.md) · [Українська](README.uk.md) · [اردو](README.ur.md) · [ئۇيغۇرچە](README.ug.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Türkçe](README.tr.md)
+[English](README.md) · **Русский**
+
+<details>
+<summary>Другие языки</summary>
+
+[العربية](README.ar.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Čeština](README.cs.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Ελληνικά](README.el.md) · [Bahasa Indonesia](README.id.md) · [Gaeilge](README.ga.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Polski](README.pl.md) · [Română](README.ro.md) · [Español](README.es.md) · [Українська](README.uk.md) · [اردو](README.ur.md) · [ئۇيغۇرچە](README.ug.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Türkçe](README.tr.md)
+
+</details>
 
 <div align="center">
 
 <br>
 
-<img src="assets/readme/garden-ru.png" width="100%" alt="FITTER — Сфоткай еду. ИИ посчитает калории. Приложение с виджетами: калории и БЖУ по фото. Есть и бот в Telegram.">
+<img src="assets/readme/hello-fitter.svg" width="220" alt="Fitter">
+
+<h1>Fitter</h1>
+
+<h3>Больше вкуса. Меньше хлопот.</h3>
+
+<p>Твой дружелюбный дневник питания с ИИ. Сфотографируй еду или напиши, что съел — Fitter оценит КБЖУ, поможет следить за привычками и синхронизирует дневник между Android и Telegram.</p>
+
+<sub>Apache 2.0 · Открытый код</sub>
+
+<br>
 
 <a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app.svg" height="52" alt="Скачать Fitter.apk"></a>
 <a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot.svg" height="52" alt="Открыть @FitterFoodBot в Telegram"></a>
@@ -14,12 +31,10 @@
 
 </div>
 
-**Fitter — дружелюбный дневник питания с открытым кодом.** Добавляй еду по фото или текстом, следи за КБЖУ и синхронизируй дневник между Android и Telegram.
-
 > [!IMPORTANT]
 > **FITTER оценивает калории приблизительно.** Результат по фото зависит от состава и размера порции, а любую запись можно поправить вручную. Бот не заменяет консультацию врача или диетолога.
 
-<p align="center"><img src="assets/readme/about-ru.svg" width="100%" alt="О проекте FITTER"></p>
+<p align="center"><img src="assets/readme/journey-ru.svg" width="100%" alt="Фото или текст → оценка ИИ → дневник"></p>
 
 ## 📱 Приложение для Android
 
@@ -103,10 +118,12 @@
 
 </details>
 
-
 ## 🤖 Команды
 
-<div align="center">
+<p align="center"><img src="assets/readme/commands-ru.svg" width="100%" alt="Команды Fitter по категориям"></p>
+
+<details>
+<summary>Подробнее</summary>
 
 | Команда | Что делает |
 |:---|:---|
@@ -123,11 +140,14 @@
 | `/devices` | Посмотреть и отключить подключённые устройства Android |
 | `/delete` | Удалить все свои данные |
 
-</div>
+</details>
 
 ## 🧠 Как это работает
 
-<div align="center">
+<p align="center"><img src="assets/readme/engine-ru.svg" width="100%" alt="Telegram, Cloudflare Worker, Gemini и дневник"></p>
+
+<details>
+<summary>Подробнее</summary>
 
 ```mermaid
 sequenceDiagram
@@ -147,8 +167,6 @@ sequenceDiagram
     T-->>U: Ответ за ~8 секунд
 ```
 
-</div>
-
 | Слой | Технология | Почему |
 |:---|:---|:---|
 | Интерфейс | Telegram Bot API + Mini App | У всех уже есть Telegram, ничего не нужно скачивать |
@@ -161,7 +179,13 @@ sequenceDiagram
 
 [Инструкция по развёртыванию](SETUP.ru.md).
 
+</details>
+
+[Развернуть Fitter](SETUP.ru.md) · [Исходный код](worker.js)
+
 ## 🔒 Безопасность и приватность
+
+<p align="center"><img src="assets/readme/privacy-ru.svg" width="100%" alt="Дневник остаётся твоим"></p>
 
 - Webhook принимает запросы только с секретным заголовком Telegram.
 - Дневник проверяет криптографическую подпись Telegram: чужие данные открыть нельзя.
@@ -171,6 +195,11 @@ sequenceDiagram
 Подробнее: [политика конфиденциальности](https://sailxx.github.io/FITTER-AI/ru/privacy.html).
 
 ## 🗺 Дорожная карта
+
+<p align="center"><img src="assets/readme/growth-ru.svg" width="100%" alt="Основные версии Fitter"></p>
+
+<details>
+<summary>Подробнее</summary>
 
 - [x] **v1.0** Бот на Cloudflare, анкета, норма, фото, дневник, учёт веса
 - [x] **v1.x** Точность, свои иконки, вода, этикетки и штрихкоды, новый дневник
@@ -206,7 +235,13 @@ sequenceDiagram
 
 Полная история версий — в [CHANGELOG.ru.md](CHANGELOG.ru.md) ([English](CHANGELOG.md)).
 
+</details>
+
+[Полный журнал изменений](CHANGELOG.ru.md)
+
 ## ❓ Вопросы и идеи
+
+<p align="center"><img src="assets/readme/community-ru.svg" width="100%" alt="Сообщество открытого проекта"></p>
 
 Нашёл ошибку или хочешь предложить фичу? Открой [issue](https://github.com/sailxx/FITTER-AI/issues/new) или напиши автору.
 
@@ -222,9 +257,7 @@ sequenceDiagram
 FITTER распространяется по лицензии **Apache 2.0**, см. файл [LICENSE](LICENSE). Проект независимый и не связан с Telegram, Google или Cloudflare. Названия принадлежат их владельцам.
 
 <div align="center">
+  <img src="assets/readme/hello-fitter.svg" width="112" alt="Fitter">
   <br />
-  <img src="docs/fitter-friend.webp" width="82" alt="">
-  <br />
-  <sub><b>FITTER</b> · Одно фото. Полный контроль.</sub>
-  <br />
+  <sub>Одно фото. Полный контроль.</sub>
 </div>

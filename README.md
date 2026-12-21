@@ -1,10 +1,27 @@
-**English** · [العربية](README.ar.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Čeština](README.cs.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Ελληνικά](README.el.md) · [Bahasa Indonesia](README.id.md) · [Gaeilge](README.ga.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Polski](README.pl.md) · [Română](README.ro.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Українська](README.uk.md) · [اردو](README.ur.md) · [ئۇيغۇرچە](README.ug.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Türkçe](README.tr.md)
+**English** · [Русский](README.ru.md)
+
+<details>
+<summary>Other languages</summary>
+
+[العربية](README.ar.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Čeština](README.cs.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Ελληνικά](README.el.md) · [Bahasa Indonesia](README.id.md) · [Gaeilge](README.ga.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Polski](README.pl.md) · [Română](README.ro.md) · [Español](README.es.md) · [Українська](README.uk.md) · [اردو](README.ur.md) · [ئۇيغۇرچە](README.ug.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Türkçe](README.tr.md)
+
+</details>
 
 <div align="center">
 
 <br>
 
-<img src="assets/readme/garden-en.png" width="100%" alt="FITTER — Snap your meal. AI counts the calories. An app with widgets: calories and macros from a photo. Also available as a Telegram bot.">
+<img src="assets/readme/hello-fitter.svg" width="220" alt="Fitter">
+
+<h1>Fitter</h1>
+
+<h3>Big on food. Small on effort.</h3>
+
+<p>Your friendly AI food diary. Send a meal photo or describe what you ate — Fitter estimates calories and macros, helps track your habits, and syncs your diary between Android and Telegram.</p>
+
+<sub>Apache 2.0 · Open source</sub>
+
+<br>
 
 <a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app.svg" height="52" alt="Download Fitter.apk"></a>
 <a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot.svg" height="52" alt="Open @FitterFoodBot in Telegram"></a>
@@ -14,12 +31,10 @@
 
 </div>
 
-**Fitter is your friendly, open-source food diary.** Log meals from photos or text, track calories and macros, and keep your progress in sync across Android and Telegram.
-
 > [!IMPORTANT]
 > **FITTER estimates calories approximately.** Photo results depend on the ingredients and portion size, and any entry can be corrected by hand. The bot does not replace advice from a doctor or dietitian.
 
-<p align="center"><img src="assets/readme/about-en.svg" width="100%" alt="About FITTER"></p>
+<p align="center"><img src="assets/readme/journey-en.svg" width="100%" alt="Photo or text → AI estimates → editable diary"></p>
 
 ## 📸 Screenshots
 
@@ -91,10 +106,12 @@
 
 </details>
 
-
 ## 🤖 Commands
 
-<div align="center">
+<p align="center"><img src="assets/readme/commands-en.svg" width="100%" alt="Fitter commands grouped by use"></p>
+
+<details>
+<summary>Read the full details</summary>
 
 | Command | What it does |
 |:---|:---|
@@ -111,11 +128,14 @@
 | `/devices` | View and disconnect signed-in Android devices |
 | `/delete` | Delete all your data |
 
-</div>
+</details>
 
 ## 🧠 How it works
 
-<div align="center">
+<p align="center"><img src="assets/readme/engine-en.svg" width="100%" alt="Telegram, Cloudflare Worker, Gemini and diary storage"></p>
+
+<details>
+<summary>Read the full details</summary>
 
 ```mermaid
 sequenceDiagram
@@ -135,8 +155,6 @@ sequenceDiagram
     T-->>U: Reply in ~8 seconds
 ```
 
-</div>
-
 | Layer | Technology | Why |
 |:---|:---|:---|
 | Interface | Telegram Bot API + Mini App | Everyone already has Telegram, nothing to download |
@@ -149,7 +167,13 @@ The whole server is a single file, [`worker.js`](worker.js), with zero dependenc
 
 [Self-hosting guide](SETUP.md)
 
+</details>
+
+[Self-host Fitter](SETUP.md) · [Source code](worker.js)
+
 ## 🔒 Security and privacy
+
+<p align="center"><img src="assets/readme/privacy-en.svg" width="100%" alt="Your diary stays yours"></p>
 
 - The webhook only accepts requests with Telegram’s secret header.
 - The diary checks Telegram’s cryptographic signature, so nobody can open someone else’s data.
@@ -160,6 +184,11 @@ More: [privacy policy](https://sailxx.github.io/FITTER-AI/privacy.html).
 
 ## 🗺 Roadmap
 
+<p align="center"><img src="assets/readme/growth-en.svg" width="100%" alt="Fitter release milestones"></p>
+
+<details>
+<summary>Read the full details</summary>
+
 - [x] **v1** Cloudflare bot, survey, target, photo logging, diary, weight, water, labels and barcodes
 - [x] **v2** “What to eat” assistant, pills with reminders, analytics, light and dark theme
 - [x] **v2.6** New diary look, macro hints, week chart; redesigned water and pills in the bot
@@ -169,7 +198,13 @@ More: [privacy policy](https://sailxx.github.io/FITTER-AI/privacy.html).
 
 Full history: [CHANGELOG.md](CHANGELOG.md) ([in Russian](CHANGELOG.ru.md)).
 
+</details>
+
+[Full changelog](CHANGELOG.md)
+
 ## ❓ Questions and ideas
+
+<p align="center"><img src="assets/readme/community-en.svg" width="100%" alt="Open source community"></p>
 
 Found a bug or have a feature idea? Open an [issue](https://github.com/sailxx/FITTER-AI/issues/new) or message the author on Telegram: [@arkhitkovv](https://t.me/arkhitkovv).
 
@@ -178,9 +213,7 @@ Found a bug or have a feature idea? Open an [issue](https://github.com/sailxx/FI
 FITTER is released under the **Apache 2.0** license, see [LICENSE](LICENSE). It is an independent project and is not affiliated with Telegram, Google or Cloudflare. All names belong to their owners.
 
 <div align="center">
+  <img src="assets/readme/hello-fitter.svg" width="112" alt="Fitter">
   <br />
-  <img src="docs/fitter-friend.webp" width="82" alt="">
-  <br />
-  <sub><b>FITTER</b> · One photo. Full control.</sub>
-  <br />
+  <sub>One photo. Full control.</sub>
 </div>
