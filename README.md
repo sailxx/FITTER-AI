@@ -21,16 +21,13 @@
 
 <a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app-en.svg" height="52" alt="Download Fitter.apk"></a> <a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot-en.svg" height="52" alt="Open @FitterFoodBot in Telegram"></a> <a href="https://sailxx.github.io/FITTER-AI/"><img src="assets/readme/cta-site-en.svg" height="52" alt="FITTER website"></a>
 
-<sub><a href="#-features">Features</a> · <a href="#-how-it-works">How it works</a> · <a href="#-android-app">Android</a> · <a href="https://t.me/arkhitkovv">Contact</a></sub>
+<sub><a href="#features">Features</a> · <a href="#how-it-works">How it works</a> · <a href="#android-app">Android</a> · <a href="https://t.me/arkhitkovv">Contact</a></sub>
 
 </div>
 
 <p align="center"><img src="assets/readme/journey-en.svg" width="100%" alt="Photo or text → AI estimates → editable diary"></p>
 
-> [!IMPORTANT]
-> **FITTER estimates calories approximately.** Photo results depend on the ingredients and portion size, and any entry can be corrected by hand. The bot does not replace advice from a doctor or dietitian.
-
-## 📱 Android app
+## Android app
 
 <p align="center"><img src="assets/readme/android-en.svg" width="100%" alt="Illustrated Fitter app preview in light and dark themes"></p>
 
@@ -56,9 +53,17 @@ Your diary goes wherever you go. Log meals directly in the app, track water, wor
 
 </details>
 
-## ✨ Features
+## Features
 
-<p align="center"><img src="assets/readme/features-en.svg" width="100%" alt="FITTER"></p>
+<p align="center"><img src="assets/readme/features-en.svg" width="100%" alt="Example chicken bowl estimate: 480 kcal and macros"></p>
+
+**Food logging.** Snap meals, type what you ate, or scan a barcode. Edit amounts any time.
+
+**Daily habits.** Track water, weight, reminders and achievements with a personal daily target.
+
+**AI guidance.** Get meal suggestions and weekly insights based on your diary.
+
+**FITTER estimates calories approximately.** Photo results depend on the ingredients and portion size, and any entry can be corrected by hand. The bot does not replace advice from a doctor or dietitian.
 
 <details>
 <summary>Read all features</summary>
@@ -120,12 +125,14 @@ Your diary goes wherever you go. Log meals directly in the app, track water, wor
 
 </details>
 
-## 🤖 Commands
+## Commands
 
 <p align="center"><img src="assets/readme/commands-en.svg" width="100%" alt="Fitter commands grouped by use"></p>
 
+Start with `/start`. Use `/today` for your diary, `/water` for hydration, or `/advice` for meal ideas.
+
 <details>
-<summary>Read the full details</summary>
+<summary>All bot commands</summary>
 
 | Command | What it does |
 |:---|:---|
@@ -144,12 +151,14 @@ Your diary goes wherever you go. Log meals directly in the app, track water, wor
 
 </details>
 
-## 🧠 How it works
+## How it works
 
 <p align="center"><img src="assets/readme/engine-en.svg" width="100%" alt="Telegram, Cloudflare Worker, Gemini and diary storage"></p>
 
+Cloudflare Workers handles the bot and synchronizes the diary. Gemini estimates nutrition, and Durable Objects and KV store diary data.
+
 <details>
-<summary>Read the full details</summary>
+<summary>Architecture and technology</summary>
 
 ```mermaid
 sequenceDiagram
@@ -185,7 +194,7 @@ The whole server is a single file, [`worker.js`](worker.js), with zero dependenc
 
 [Self-host Fitter](SETUP.md) · [Source code](worker.js)
 
-## 🔒 Security and privacy
+## Security and privacy
 
 <p align="center"><img src="assets/readme/privacy-en.svg" width="100%" alt="Your diary stays yours"></p>
 
@@ -196,12 +205,12 @@ The whole server is a single file, [`worker.js`](worker.js), with zero dependenc
 
 More: [privacy policy](https://sailxx.github.io/FITTER-AI/privacy.html).
 
-## 🗺 Roadmap
+## Roadmap
 
 <p align="center"><img src="assets/readme/growth-en.svg" width="100%" alt="Fitter release milestones"></p>
 
 <details>
-<summary>Read the full details</summary>
+<summary>Release history</summary>
 
 - [x] **v1** Cloudflare bot, survey, target, photo logging, diary, weight, water, labels and barcodes
 - [x] **v2** “What to eat” assistant, pills with reminders, analytics, light and dark theme
@@ -214,20 +223,14 @@ Full history: [CHANGELOG.md](CHANGELOG.md) ([in Russian](CHANGELOG.ru.md)).
 
 </details>
 
-[Full changelog](CHANGELOG.md)
+[Full changelog](CHANGELOG.md) · [Latest release](https://github.com/sailxx/FITTER-AI/releases/latest)
 
-## ❓ Questions and ideas
+## Questions and ideas
 
 <p align="center"><img src="assets/readme/community-en.svg" width="100%" alt="Open source community"></p>
 
 Found a bug or have a feature idea? Open an [issue](https://github.com/sailxx/FITTER-AI/issues/new) or message the author on Telegram: [@arkhitkovv](https://t.me/arkhitkovv).
 
-## ⚖️ License
+## License
 
 FITTER is released under the **Apache 2.0** license, see [LICENSE](LICENSE). It is an independent project and is not affiliated with Telegram, Google or Cloudflare. All names belong to their owners.
-
-<div align="center">
-  <img src="assets/readme/hello-fitter.svg" width="112" alt="Fitter">
-  <br />
-  <sub>One photo. Full control.</sub>
-</div>

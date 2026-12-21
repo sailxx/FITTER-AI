@@ -21,16 +21,13 @@
 
 <a href="https://github.com/sailxx/FITTER-AI/releases/latest/download/Fitter.apk"><img src="assets/readme/cta-app-ru.svg" height="52" alt="Скачать Fitter.apk"></a> <a href="https://t.me/FitterFoodBot?start=github"><img src="assets/readme/cta-bot-ru.svg" height="52" alt="Открыть @FitterFoodBot в Telegram"></a> <a href="https://sailxx.github.io/FITTER-AI/ru/"><img src="assets/readme/cta-site-ru.svg" height="52" alt="Сайт FITTER"></a>
 
-<sub><a href="#-возможности">Возможности</a> · <a href="#-как-это-работает">Как работает</a> · <a href="#-приложение-для-android">Android</a> · <a href="https://t.me/arkhitkovv">Связь</a></sub>
+<sub><a href="#возможности">Возможности</a> · <a href="#как-это-работает">Как работает</a> · <a href="#приложение-для-android">Android</a> · <a href="https://t.me/arkhitkovv">Связь</a></sub>
 
 </div>
 
 <p align="center"><img src="assets/readme/journey-ru.svg" width="100%" alt="Фото или текст → оценка ИИ → дневник"></p>
 
-> [!IMPORTANT]
-> **FITTER оценивает калории приблизительно.** Результат по фото зависит от состава и размера порции, а любую запись можно поправить вручную. Бот не заменяет консультацию врача или диетолога.
-
-## 📱 Приложение для Android
+## Приложение для Android
 
 <p align="center"><img src="assets/readme/android-ru.svg" width="100%" alt="Иллюстрация приложения Fitter: дневник питания в светлой и тёмной темах"></p>
 
@@ -57,9 +54,17 @@
 
 </details>
 
-## ✨ Возможности
+## Возможности
 
-<p align="center"><img src="assets/readme/features-ru.svg" width="100%" alt="FITTER"></p>
+<p align="center"><img src="assets/readme/features-ru.svg" width="100%" alt="Пример оценки боула с курицей: 480 ккал и БЖУ"></p>
+
+**Учёт еды.** Фотографируй блюда, записывай текстом или сканируй штрихкод. Порции можно исправить в любой момент.
+
+**Привычки.** Следи за водой, весом, напоминаниями и достижениями с личной целью на день.
+
+**Советы ИИ.** Получай идеи блюд и разбор недели по своему дневнику.
+
+**FITTER оценивает калории приблизительно.** Результат по фото зависит от состава и размера порции, а любую запись можно поправить вручную. Бот не заменяет консультацию врача или диетолога.
 
 <details>
 <summary>Все возможности</summary>
@@ -121,12 +126,14 @@
 
 </details>
 
-## 🤖 Команды
+## Команды
 
 <p align="center"><img src="assets/readme/commands-ru.svg" width="100%" alt="Команды Fitter по категориям"></p>
 
+Начни с `/start`. Команда `/today` покажет дневник, `/water` — воду, а `/advice` — идеи блюд.
+
 <details>
-<summary>Подробнее</summary>
+<summary>Все команды бота</summary>
 
 | Команда | Что делает |
 |:---|:---|
@@ -145,12 +152,14 @@
 
 </details>
 
-## 🧠 Как это работает
+## Как это работает
 
 <p align="center"><img src="assets/readme/engine-ru.svg" width="100%" alt="Telegram, Cloudflare Worker, Gemini и дневник"></p>
 
+Cloudflare Workers обслуживает бота и синхронизирует дневник. Gemini оценивает КБЖУ, а Durable Objects и KV хранят данные дневника.
+
 <details>
-<summary>Подробнее</summary>
+<summary>Архитектура и технологии</summary>
 
 ```mermaid
 sequenceDiagram
@@ -172,7 +181,7 @@ sequenceDiagram
 
 | Слой | Технология | Почему |
 |:---|:---|:---|
-| Интерфейс | Telegram Bot API + Mini App | У всех уже есть Telegram, ничего не нужно скачивать |
+| Интерфейс | Telegram Bot API + Mini App + Android | Бот, дневник и нативное Android-приложение |
 | Сервер | Cloudflare Workers | Бесплатно, 24/7, без настройки серверов |
 | ИИ | Google Gemini (Flash / Flash-Lite) | Понимает фото, ответ в строгом JSON |
 | База | Cloudflare Durable Objects и KV | Согласованные записи дневника и кэш |
@@ -186,7 +195,7 @@ sequenceDiagram
 
 [Развернуть Fitter](SETUP.ru.md) · [Исходный код](worker.js)
 
-## 🔒 Безопасность и приватность
+## Безопасность и приватность
 
 <p align="center"><img src="assets/readme/privacy-ru.svg" width="100%" alt="Дневник остаётся твоим"></p>
 
@@ -197,12 +206,12 @@ sequenceDiagram
 
 Подробнее: [политика конфиденциальности](https://sailxx.github.io/FITTER-AI/ru/privacy.html).
 
-## 🗺 Дорожная карта
+## Дорожная карта
 
 <p align="center"><img src="assets/readme/growth-ru.svg" width="100%" alt="Основные версии Fitter"></p>
 
 <details>
-<summary>Подробнее</summary>
+<summary>История версий</summary>
 
 - [x] **v1.0** Бот на Cloudflare, анкета, норма, фото, дневник, учёт веса
 - [x] **v1.x** Точность, свои иконки, вода, этикетки и штрихкоды, новый дневник
@@ -240,27 +249,15 @@ sequenceDiagram
 
 </details>
 
-[Полный журнал изменений](CHANGELOG.ru.md)
+[Полный журнал изменений](CHANGELOG.ru.md) · [Последний релиз](https://github.com/sailxx/FITTER-AI/releases/latest)
 
-## ❓ Вопросы и идеи
+## Вопросы и идеи
 
 <p align="center"><img src="assets/readme/community-ru.svg" width="100%" alt="Сообщество открытого проекта"></p>
 
-Нашёл ошибку или хочешь предложить улучшение? Открой [issue](https://github.com/sailxx/FITTER-AI/issues/new) или напиши автору.
+Нашёл ошибку или хочешь предложить улучшение? Открой [issue](https://github.com/sailxx/FITTER-AI/issues/new) или напиши автору в Telegram — [@arkhitkovv](https://t.me/arkhitkovv).
 
-<div align="center">
 
-[![Бот](https://img.shields.io/badge/Telegram-@FitterFoodBot-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/FitterFoodBot?start=github)
-[![Автор](https://img.shields.io/badge/Автор-@arkhitkovv-30D158?style=for-the-badge&labelColor=000000&logo=telegram&logoColor=white)](https://t.me/arkhitkovv)
-
-</div>
-
-## ⚖️ Лицензия
+## Лицензия
 
 FITTER распространяется по лицензии **Apache 2.0**, см. файл [LICENSE](LICENSE). Проект независимый и не связан с Telegram, Google или Cloudflare. Названия принадлежат их владельцам.
-
-<div align="center">
-  <img src="assets/readme/hello-fitter.svg" width="112" alt="Fitter">
-  <br />
-  <sub>Одно фото. Полный контроль.</sub>
-</div>
