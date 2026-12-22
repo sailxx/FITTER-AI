@@ -91,7 +91,7 @@ object FitterRepository {
             if (token(context) != token) return@withLock false
             Lang.fromServer(context, w.optString("lang"))
             prefs(context).edit {
-                putString("summary", keepWater(context, w).toString())
+                putString("summary", w.toString())
                 putString("day", d.toString())
                 putLong("updatedAt", System.currentTimeMillis())
             }
@@ -115,102 +115,72 @@ object FitterRepository {
         }
     }
 
-    /**
-     * Стакан воды (+250 или −250 мл). Сразу показываем новое число в приложении и на виджете,
-     * потом отправляем на сервер и сверяемся с ним.
-     */
-    suspend fun addWater(context: Context, delta: Int) {
-        val token = token(context) ?: return
-        val p = prefs(context)
-        val raw = p.getString("summary", null)?.let { JSONObject(it) } ?: return
-        val date = raw.getString("date")
-        raw.put("water", (raw.optInt("water") + delta).coerceAtLeast(0))
-        p.edit { putString("summary", raw.toString()) }
-        load(context)
-        // Нажатия подряд уходят на сервер по очереди; сверяемся с ним только после последнего,
-        // иначе ответ на первое нажатие откатывал число назад и оно прыгало
-        waterPending++
+    private val waterLock = Mutex()
+    private val pillLock = Mutex()
+
+    /** Показываем результат только после подтверждения сервером. */
+    suspend fun addWater(context: Context, delta: Int): Boolean = waterLock.withLock {
+        val session = token(context) ?: return@withLock false
+        val date = load(context).summary?.date ?: return@withLock false
         try {
-            waterLock.withLock { Api.water(token, date, delta) }
+            Api.water(session, date, delta)
+            if (token(context) != session) return@withLock false
+            refresh(context)
         } catch (e: UnauthorizedException) {
-            clearIfSession(context, token)
-            return
+            clearIfSession(context, session)
+            false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "water failed", e)
-        } finally {
-            waterPending--
+            _state.value = _state.value.copy(error = tr("Не удалось подтвердить запись воды. Проверь связь и обнови данные", "Couldn't confirm the water entry. Check your connection and refresh"))
+            false
         }
-        if (waterPending == 0 && token(context) == token) refresh(context)
-    }
-
-    private val waterLock = Mutex()
-    @Volatile private var waterPending = 0
-
-    /** Пока стаканы ещё отправляются, воду с сервера не берём — оставляем то, что уже на экране. */
-    private fun keepWater(context: Context, w: JSONObject): JSONObject {
-        if (waterPending == 0) return w
-        val local = prefs(context).getString("summary", null)?.let { runCatching { JSONObject(it).optInt("water") }.getOrNull() } ?: return w
-        return w.put("water", local)
     }
 
     /** Данные из живой синхронизации: сохраняем как ответ /api/widget и /api/day и перерисовываем всё. */
     suspend fun applyLive(context: Context, session: String, widget: JSONObject, day: JSONObject) = lock.withLock {
         if (token(context) != session) return@withLock
+        val before = _state.value
+        val previousLang = Lang.code
         Lang.fromServer(context, widget.optString("lang"))
         prefs(context).edit {
-            putString("summary", keepWater(context, widget).toString())
+            putString("summary", widget.toString())
             putString("day", day.toString())
             putLong("updatedAt", System.currentTimeMillis())
         }
         _state.value = _state.value.copy(error = null)
-        load(context)
-        updateFitterWidgets(context)
-        Reminders.schedule(context)
+        val current = load(context)
+        val languageChanged = previousLang != Lang.code
+        if (languageChanged || before.summary != current.summary || before.day != current.day) {
+            updateFitterWidgets(context)
+        }
+        if (languageChanged || before.day?.date != current.day?.date || before.day?.pills != current.day?.pills) {
+            Reminders.schedule(context)
+        }
     }
 
     /** Сегодняшняя дата по часовому поясу из анкеты: её знает сервер, иначе — дата телефона. */
     fun today(context: Context): String = _state.value.summary?.date ?: load(context).summary?.date ?: java.time.LocalDate.now().toString()
 
-        /**
-     * Отметить таблетку принятой или снять отметку (нажатие в карточке «Таблетки»).
-     * Сразу показываем в приложении и на виджетах, потом отправляем на сервер и сверяемся с ним.
-     */
-    suspend fun markPill(context: Context, id: String, time: String, s: String) {
-        val token = token(context) ?: return
-        val p = prefs(context)
-        val sum = p.getString("summary", null)?.let { JSONObject(it) } ?: return
-        val day = p.getString("day", null)?.let { JSONObject(it) } ?: return
-        val date = sum.getString("date")
-        val arr = day.optJSONArray("pills")
-        var was = ""
-        for (i in 0 until (arr?.length() ?: 0)) {
-            val d = arr!!.getJSONObject(i)
-            if (d.optString("id") == id && d.optString("time") == time) { was = d.optString("s"); d.put("s", s) }
-        }
-        sum.optJSONObject("pills")?.let {
-            val delta = (if (s == "taken") 1 else 0) - (if (was == "taken") 1 else 0)
-            it.put("taken", (it.optInt("taken") + delta).coerceAtLeast(0))
-        }
-        p.edit {
-            putString("summary", sum.toString())
-            putString("day", day.toString())
-        }
-        load(context)
-        updateFitterWidgets(context)
+    /** Отметка подтверждается сервером до обновления локального состояния. */
+    suspend fun markPill(context: Context, id: String, time: String, s: String): Boolean = pillLock.withLock {
+        val session = token(context) ?: return@withLock false
+        val date = load(context).summary?.date ?: return@withLock false
         try {
-            Api.pillMark(token, date, id, time, s)
+            Api.pillMark(session, date, id, time, s)
+            if (token(context) != session) return@withLock false
+            refresh(context)
         } catch (e: UnauthorizedException) {
-            clearIfSession(context, token)
-            return
+            clearIfSession(context, session)
+            false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "pill failed", e)
-            _state.value = _state.value.copy(error = tr("Не получилось отметить — нет связи", "Couldn't mark it — no connection"))
+            _state.value = _state.value.copy(error = tr("Не получилось отметить — проверь связь и обнови данные", "Couldn't mark it — check your connection and refresh"))
+            false
         }
-        if (token(context) == token) refresh(context)
     }
 
     /** Сменить язык: сразу в приложении и на виджетах, потом на сервере — так же заговорит и бот. */

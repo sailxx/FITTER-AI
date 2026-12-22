@@ -53,8 +53,10 @@ data class Meal(val id: String, val time: String, val title: String, val kcal: I
 /** Продукт в приёме пищи: вес и КБЖУ порции (не на 100 г). */
 data class MealItem(val name: String, val grams: Int, val kcal: Double, val p: Double, val f: Double, val c: Double)
 
-/** Таблетка на сегодня: s = "taken" | "skip" | "" (ещё не отмечена). */
-data class PillDose(val id: String, val name: String, val dose: String, val time: String, val s: String)
+/** Статусы sent и snooze означают напоминание, а не подтверждённый приём. */
+data class PillDose(val id: String, val name: String, val dose: String, val time: String, val s: String) {
+    val pending: Boolean get() = s != "taken" && s != "skip"
+}
 
 /** День недели в шапке: сколько калорий и были ли записи. */
 data class WeekDay(val date: String, val kcal: Int, val meals: Int)

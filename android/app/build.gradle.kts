@@ -17,8 +17,8 @@ android {
         applicationId = "com.sailxx.fitter"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "3.12.0"
+        versionCode = 16
+        versionName = "3.12.1"
         // Сервер бота на Cloudflare Workers: тот же API, что у дневника в Telegram
         buildConfigField("String", "API", "\"https://fitter-ai.vladislav-arkhitkov.workers.dev\"")
     }
@@ -64,6 +64,7 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     // Экраны приложения
     implementation(platform("androidx.compose:compose-bom:2026.11.01"))
     implementation("androidx.compose.ui:ui")

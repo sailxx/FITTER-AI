@@ -1,8 +1,8 @@
 package com.sailxx.fitter.ui
 
+import android.widget.Toast
 import com.sailxx.fitter.data.Lang
 import com.sailxx.fitter.data.tr
-import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -59,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -71,6 +70,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -138,7 +139,7 @@ fun TodayScreen(st: AppState, onAdd: () -> Unit, onSettings: () -> Unit) {
 
     PullToRefreshBox(
         isRefreshing = refreshing,
-        onRefresh = { scope.launch { refreshing = true; FitterRepository.refresh(context); refreshing = false } },
+        onRefresh = { scope.launch { refreshing = true; try { FitterRepository.refresh(context) } finally { refreshing = false } } },
         modifier = Modifier.fillMaxSize().screenBg(),
     ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
@@ -157,14 +158,18 @@ fun TodayScreen(st: AppState, onAdd: () -> Unit, onSettings: () -> Unit) {
             item { CalorieTile(s) }
             item {
                 Row(Modifier.padding(start = Side, end = Side, top = Gap), horizontalArrangement = Arrangement.spacedBy(Gap)) {
-                    MacroTile(R.drawable.ic_bolt, tr("белков", "protein"), s.p, s.targets.p, Palette.MacroP, Modifier.weight(1f), 60)
+                    MacroTile(R.drawable.ic_bolt, tr("белки", "protein"), s.p, s.targets.p, Palette.MacroP, Modifier.weight(1f), 60)
                     MacroTile(R.drawable.ic_wheat, tr("углев.", "carbs"), s.c, s.targets.c, Palette.MacroC, Modifier.weight(1f), 120)
-                    MacroTile(R.drawable.ic_drop, tr("жиров", "fat"), s.f, s.targets.f, Palette.MacroF, Modifier.weight(1f), 180)
+                    MacroTile(R.drawable.ic_drop, tr("жиры", "fat"), s.f, s.targets.f, Palette.MacroF, Modifier.weight(1f), 180)
                 }
             }
             macroHint(s, day)?.let { (text, kind) -> item { TipTile(text, kind) } }
             item {
-                WaterTile(s, Modifier.padding(start = Side, end = Side, top = Gap).fillMaxWidth()) { delta -> scope.launch { FitterRepository.addWater(context, delta) } }
+                WaterTile(s, Modifier.padding(start = Side, end = Side, top = Gap).fillMaxWidth()) { delta ->
+                    scope.launch {
+                        if (!FitterRepository.addWater(context, delta)) Toast.makeText(context, tr("Не удалось подтвердить запись воды. Проверь связь и обнови дневник перед повтором", "Couldn't confirm the water entry. Check your connection and refresh the diary before retrying"), Toast.LENGTH_LONG).show()
+                    }
+                }
             }
             day?.takeIf { it.pills.isNotEmpty() }?.let { d -> item { PillsTile(d, Modifier.padding(start = Side, end = Side, top = Gap).fillMaxWidth()) } }
             day?.weights?.takeIf { it.isNotEmpty() }?.let { w -> item { WeightTile(w) } }
@@ -177,7 +182,7 @@ fun TodayScreen(st: AppState, onAdd: () -> Unit, onSettings: () -> Unit) {
                 MealCard(m) { scope.launch { deleteMeal(context, m.id) } }
             }
             item {
-                val ago = if (st.updatedAt > 0) DateUtils.getRelativeTimeSpanString(st.updatedAt).toString() else ""
+                val ago = if (st.updatedAt > 0) relativeUpdated(st.updatedAt, System.currentTimeMillis(), com.sailxx.fitter.data.Lang.code) else ""
                 Text(
                     listOfNotNull(st.error, ago.takeIf { it.isNotEmpty() }?.let { tr("Обновлено $it", "Updated $it") }).joinToString(" · "),
                     fontSize = 12.sp, color = t.hint, textAlign = TextAlign.Center,
@@ -290,8 +295,8 @@ private fun WeekRow(week: List<WeekDay>, sel: String, today: String, goal: Int) 
 @Composable
 private fun ProgressRing(pct: Float, color: Color, size: Dp, stroke: Dp, delay: Int = 0, trackColor: Color? = null, content: @Composable () -> Unit) {
     val t = LocalTokens.current
-    val arc = remember { Animatable(0f) }
-    LaunchedEffect(pct) { arc.animateTo(pct.coerceIn(0f, 1f), tween(1100, delayMillis = delay, easing = Ease)) }
+    val arc = remember { Animatable(pct.coerceIn(0f, 1f)) }
+    LaunchedEffect(pct) { arc.animateTo(pct.coerceIn(0f, 1f), tween(320, delayMillis = delay, easing = Ease)) }
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val sw = stroke.toPx()
@@ -311,46 +316,30 @@ private fun CalorieTile(s: Summary) {
     val goal = s.targets.kcal
     val left = s.kcalLeft
     val over = left < 0
-    val count = remember { Animatable(0f) }
-    LaunchedEffect(left) { count.animateTo(abs(left).toFloat(), tween(1100, easing = Ease)) }
+    val count = remember { Animatable(abs(left).toFloat()) }
+    LaunchedEffect(left) { count.animateTo(abs(left).toFloat(), tween(320, easing = Ease)) }
     Row(
         Modifier.padding(start = Side, end = Side, top = 10.dp).rise(0).fillMaxWidth()
-            .shadow(18.dp, CardShape, spotColor = Color(0xFF1ED38A), ambientColor = Color(0x661ED38A))
-            .clip(CardShape)
-            .background(Brush.linearGradient(listOf(Color(0xFF5BEF5E), Color(0xFF22D97A), Color(0xFF2CD3B4)), start = Offset.Zero, end = Offset.Infinite))
-            .drawBehind { drawGlow(); drawGrain() }
-            .padding(start = 24.dp, end = 18.dp, top = 20.dp, bottom = 20.dp),
+            .calCard()
+            .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                (if (over) "+" else "") + n(count.value.roundToInt()), fontSize = 50.sp, fontWeight = FontWeight.ExtraBold,
-                color = Color.White, letterSpacing = (-1.8).sp, lineHeight = 52.sp, maxLines = 1,
+                (if (over) "+" else "") + n(count.value.roundToInt()), fontSize = 44.sp, fontWeight = FontWeight.ExtraBold,
+                color = t.text, letterSpacing = (-1.4).sp, lineHeight = 48.sp, maxLines = 1,
             )
-            Text(if (over) tr("Ккал сверх нормы", "kcal over goal") else tr("Ккал осталось", "kcal left"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.95f))
+            Text(if (over) tr("Ккал сверх нормы", "kcal over goal") else tr("Ккал осталось", "kcal left"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = t.text)
             Spacer(Modifier.height(4.dp))
-            Text(tr("${n(s.kcal)} из ${n(goal)} съедено", "${n(s.kcal)} of ${n(goal)} eaten"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.78f))
+            Text(tr("${n(s.kcal)} из ${n(goal)} съедено", "${n(s.kcal)} of ${n(goal)} eaten"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = t.hint)
         }
         Spacer(Modifier.width(12.dp))
-        ProgressRing(s.progress, if (over) Palette.OverDark else Color.White, 118.dp, 15.dp, trackColor = Color.White.copy(alpha = 0.28f)) {
-            Box(Modifier.size(42.dp).background(Color.White.copy(alpha = 0.24f), CircleShape), contentAlignment = Alignment.Center) {
+        ProgressRing(s.progress, if (over) Palette.Danger else if (t.dark) Palette.G1 else Palette.G2, 100.dp, 10.dp) {
+            Box(Modifier.size(42.dp).background(t.fill, CircleShape), contentAlignment = Alignment.Center) {
                 Image(painterResource(R.drawable.ic_kcal), null, Modifier.size(22.dp))
             }
         }
     }
-}
-
-/** Светлое пятно сверху слева — как блик на глянцевом зелёном. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlow() {
-    val c = Offset(size.width * 0.18f, size.height * 0.05f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x66E9FFD8), Color(0x00E9FFD8)), center = c, radius = size.width * 0.6f), radius = size.width * 0.6f, center = c)
-}
-
-/** Мелкое искристое зерно: точки в одних и тех же местах при каждой отрисовке. */
-private val GRAIN = java.util.Random(7).let { r -> List(150) { floatArrayOf(r.nextFloat(), r.nextFloat(), 0.1f + r.nextFloat() * 0.22f, 0.4f + r.nextFloat() * 0.6f) } }
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrain() {
-    val d = density
-    GRAIN.forEach { (x, y, a, r) -> drawCircle(Color.White.copy(alpha = a), r * d * 0.75f, Offset(x * size.width, y * size.height)) }
 }
 
 /** БЖУ как в Cal AI: сверху число и подпись, ниже кольцо с иконкой в тёмном кружке. */
@@ -361,20 +350,20 @@ private fun MacroTile(@DrawableRes icon: Int, gen: String, value: Int, max: Int,
     val ok = max > 0 && value >= max * 0.9 && value <= max * 1.1
     val over = max > 0 && !ok && left < 0
     // Лёгкий оттенок цвета нутриента поверх карточки: белки, углеводы и жиры различаются с первого взгляда
-    Column(modifier.rise(delay).calCard().background(color.copy(alpha = if (t.dark) 0.13f else 0.10f)).padding(start = 14.dp, end = 10.dp, top = 16.dp, bottom = 16.dp)) {
+    Column(modifier.rise(delay).calCard().padding(horizontal = 12.dp, vertical = 13.dp)) {
         Text(
             when { max == 0 || ok -> "$value ${tr("г", "g")}"; over -> "${-left} ${tr("г", "g")}"; else -> "$left ${tr("г", "g")}" },
             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = t.text, maxLines = 1, letterSpacing = (-0.3).sp,
         )
         val cap = gen.replaceFirstChar { it.uppercase() }
         Text(
-            when { max == 0 -> cap; ok -> tr("в норме", "on goal"); over -> tr("$cap сверх", "$cap over"); else -> tr("$cap ост.", "$cap left") },
+            when { max == 0 -> cap; ok -> cap; over -> tr("$cap сверх", "$cap over"); else -> tr("$cap ост.", "$cap left") },
             fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
             color = when { ok -> if (t.dark) Palette.G1 else Palette.G3; over -> Palette.Danger; else -> t.text.copy(alpha = 0.8f) },
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            ProgressRing(if (max > 0) value.toFloat() / max else 0f, if (over) Palette.Danger else color, 66.dp, 9.dp, delay) {
+            ProgressRing(if (max > 0) value.toFloat() / max else 0f, if (over) Palette.Danger else color, 58.dp, 6.dp, delay) {
                 Box(Modifier.size(28.dp).background(color.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
                     Icon(painterResource(icon), null, Modifier.size(15.dp), tint = color)
                 }
@@ -446,7 +435,7 @@ private fun WaterTile(s: Summary, modifier: Modifier, onWater: (Int) -> Unit) {
     val cells = minOf(all, 10)
     // Число и стаканчики плавно добегают до нового значения, а не перескакивают
     val shown by animateIntAsState(s.water, tween(450, easing = Ease), label = "water")
-    val on = if (s.waterGoal > 0) minOf(cells, shown * cells / s.waterGoal) else 0
+    val on = if (shown >= s.waterGoal) cells else minOf(cells, (shown / CUP) * cells / all)
     Column(modifier.rise(240).calCard().padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).background(c.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
@@ -461,14 +450,22 @@ private fun WaterTile(s: Summary, modifier: Modifier, onWater: (Int) -> Unit) {
                     },
                     fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = t.text, letterSpacing = (-0.5).sp, maxLines = 1,
                 )
-                Text(tr("Вода · держи «+», чтобы убрать стакан", "Water · hold “+” to remove a glass"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = t.hint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(tr("Вода", "Water"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = t.hint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(c)
-                    .combinedClickable(onClick = { onWater(CUP) }, onLongClick = { if (s.water > 0) onWater(-CUP) }),
+                Modifier.size(48.dp).clip(CircleShape).background(t.fill)
+                    .clickable(enabled = s.water > 0) { onWater(-CUP) }
+                    .semantics { contentDescription = tr("Убрать стакан", "Remove a glass") },
                 contentAlignment = Alignment.Center,
-            ) { Icon(painterResource(R.drawable.ic_nav_plus), tr("Добавить стакан", "Add a glass"), Modifier.size(20.dp), tint = Color(0xFF04263F)) }
+            ) { Text("−", color = if (s.water > 0) t.text else t.hint, fontSize = 24.sp) }
+            Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).background(c)
+                    .clickable { onWater(CUP) }
+                    .semantics { contentDescription = tr("Добавить стакан", "Add a glass") },
+                contentAlignment = Alignment.Center,
+            ) { Icon(painterResource(R.drawable.ic_nav_plus), null, Modifier.size(20.dp), tint = Color(0xFF04263F)) }
         }
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -486,8 +483,9 @@ private fun PillsTile(day: Day, modifier: Modifier) {
     val taken = day.pills.count { it.s == "taken" }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val bar = remember { Animatable(0f) }
-    LaunchedEffect(taken) { bar.animateTo(taken.toFloat() / day.pills.size, tween(800, easing = Ease)) }
+    val fraction = taken.toFloat() / day.pills.size
+    val bar = remember { Animatable(fraction) }
+    LaunchedEffect(fraction) { bar.animateTo(fraction, tween(320, easing = Ease)) }
     Column(modifier.rise(280).calCard().padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).background(c.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
@@ -508,7 +506,9 @@ private fun PillsTile(day: Day, modifier: Modifier) {
             // Нажатие отмечает таблетку принятой, повторное — снимает отметку
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                    .clickable { scope.launch { FitterRepository.markPill(ctx, p.id, p.time, if (isTaken) "" else "taken") } }
+                    .clickable { scope.launch {
+                        if (!FitterRepository.markPill(ctx, p.id, p.time, if (isTaken) "" else "taken")) Toast.makeText(ctx, tr("Не удалось подтвердить отметку. Проверь связь и обнови дневник перед повтором", "Couldn't confirm the mark. Check your connection and refresh the diary before retrying"), Toast.LENGTH_LONG).show()
+                    } }
                     .padding(vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -693,13 +693,10 @@ private fun MealCard(m: Meal, onDelete: () -> Unit) {
 private fun EmptyMeals() {
     val t = LocalTokens.current
     Column(
-        Modifier.padding(horizontal = Side).rise(120).fillMaxWidth().calCard().padding(horizontal = 16.dp, vertical = 26.dp),
+        Modifier.padding(horizontal = Side).rise(120).fillMaxWidth().calCard().padding(horizontal = 16.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FoodThumb("салат", 60.dp)
-        Spacer(Modifier.height(10.dp))
         Text(tr("Пока пусто", "Nothing here yet"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = t.text)
         Text(tr("Сфотографируй еду — она появится здесь и на виджетах", "Photograph your food and it will show up here and on the widgets"), color = t.hint, textAlign = TextAlign.Center, fontSize = 14.sp)
     }
 }
-

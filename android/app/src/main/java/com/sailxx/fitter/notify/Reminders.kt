@@ -34,6 +34,9 @@ import java.time.ZonedDateTime
 import java.util.Locale
 import kotlin.math.ceil
 
+internal fun preservePendingAlarm(enabled: Boolean, sameSignature: Boolean, oldAt: Long, now: Long): Boolean =
+    enabled && sameSignature && oldAt > 0 && oldAt <= now + 30_000L && now - oldAt < 3 * 60 * 60_000L
+
 /**
  * Напоминания приложения: вода, еда и таблетки — без сервера, будильниками AlarmManager.
  * На каждое напоминание — один будильник; сработал — сверяемся со свежими данными, показываем уведомление
@@ -71,6 +74,7 @@ object Reminders {
 
     private val zone get() = ZoneId.systemDefault()
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("fitter_reminders", Context.MODE_PRIVATE)
+    private fun alarms(context: Context) = context.applicationContext.getSharedPreferences("fitter_alarm_state", Context.MODE_PRIVATE)
 
     // ---------- расписание ----------
 
@@ -85,12 +89,20 @@ object Reminders {
             snooze > System.currentTimeMillis() -> snooze
             else -> nextWater(s, now)?.toInstant()?.toEpochMilli()
         }
-        set(context, Kind.WATER, water)
-        set(context, Kind.BREAKFAST, if (loggedIn && s.meals && s.breakfast.on) nextAt(s.breakfast.at, now) else null)
-        set(context, Kind.LUNCH, if (loggedIn && s.meals && s.lunch.on) nextAt(s.lunch.at, now) else null)
-        set(context, Kind.DINNER, if (loggedIn && s.meals && s.dinner.on) nextAt(s.dinner.at, now) else null)
+        set(context, Kind.WATER, water, signature = "${s.water}:${s.waterEvery}:${s.waterFrom}:${s.waterTo}:$snooze", enabled = loggedIn && s.water)
+        fun meal(kind: Kind, on: Boolean, at: Int) {
+            val enabled = loggedIn && s.meals && on
+            set(context, kind, if (enabled) nextAt(at, now) else null, signature = "$enabled:$at", enabled = enabled)
+        }
+        meal(Kind.BREAKFAST, s.breakfast.on, s.breakfast.at)
+        meal(Kind.LUNCH, s.lunch.on, s.lunch.at)
+        meal(Kind.DINNER, s.dinner.on, s.dinner.at)
         val pill = if (loggedIn && s.pills) nextPill(context, now) else null
-        set(context, Kind.PILL, pill?.first, pill?.second)
+        val day = FitterRepository.load(context).day
+        val pending = day?.pills.orEmpty().filter { it.pending }
+        val previousTime = alarms(context).getString("${Kind.PILL.name}_time", null)
+        set(context, Kind.PILL, pill?.first, pill?.second, "${day?.date}", loggedIn && s.pills && pending.isNotEmpty(),
+            preserve = pending.any { it.time == previousTime })
     }
 
     private fun alarmIntent(context: Context, kind: Kind, time: String?): PendingIntent =
@@ -100,12 +112,31 @@ object Reminders {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    private fun set(context: Context, kind: Kind, at: Long?, time: String? = null) {
+    private fun set(context: Context, kind: Kind, at: Long?, time: String? = null, signature: String, enabled: Boolean, preserve: Boolean = true) {
         val am = context.getSystemService(AlarmManager::class.java) ?: return
+        val state = alarms(context)
+        val key = kind.name
+        val oldAt = state.getLong("${key}_at", 0)
+        val oldSignature = state.getString("${key}_signature", null)
+        val now = System.currentTimeMillis()
+        // При обновлении данных не отменяем уже наступивший неточный будильник, который Android ещё доставляет.
+        if (preserve && preservePendingAlarm(enabled, oldSignature == signature, oldAt, now)) return
         val pi = alarmIntent(context, kind, time)
-        if (at == null) am.cancel(pi)
-        // Неточный будильник: точные требуют отдельного разрешения, а сдвиг на пару минут для напоминания не важен
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        if (at == null) {
+            am.cancel(pi)
+            state.edit { remove("${key}_at"); remove("${key}_signature"); remove("${key}_time") }
+        }
+        // Неточный будильник: Android может доставить уведомление существенно позже.
+        else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            state.edit { putLong("${key}_at", at); putString("${key}_signature", signature); putString("${key}_time", time) }
+        }
+    }
+
+    fun clearAlarmState(context: Context) { alarms(context).edit { clear() } }
+
+    private fun delivered(context: Context, kind: Kind) {
+        alarms(context).edit { remove("${kind.name}_at"); remove("${kind.name}_signature"); remove("${kind.name}_time") }
     }
 
     /** Ближайшее время воды: от «С» каждые N минут, но не позже «До»; сегодня или завтра. */
@@ -141,7 +172,7 @@ object Reminders {
     private fun nextPill(context: Context, now: ZonedDateTime): Pair<Long, String>? {
         val day = FitterRepository.load(context).day ?: return null
         if (day.date.isNotEmpty() && day.date != LocalDate.now(zone).toString()) return null
-        return day.pills.filter { it.s.isEmpty() }
+        return day.pills.filter { it.pending }
             .mapNotNull { p -> minutes(p.time)?.let { now.toLocalDate().atStartOfDay(zone).plusMinutes(it.toLong()) to p.time } }
             .filter { it.first.isAfter(now.plusSeconds(30)) }
             .minByOrNull { it.first }
@@ -152,6 +183,7 @@ object Reminders {
 
     /** Будильник сработал: подтянуть свежие данные, решить, нужно ли напоминать, и показать уведомление. */
     suspend fun fire(context: Context, kind: Kind, time: String?) {
+        delivered(context, kind)
         val s = ReminderPrefs.load(context)
         if (FitterRepository.token(context) == null) return schedule(context)
         if (kind == Kind.WATER) prefs(context).edit { remove("water_snooze") }
@@ -159,7 +191,7 @@ object Reminders {
         val st = FitterRepository.load(context)
         when (kind) {
             Kind.WATER -> st.summary?.let { if (!(s.waterQuietDone && it.water >= goal(it))) showWater(context, it) }
-            Kind.PILL -> st.day?.pills.orEmpty().filter { it.time == time && it.s.isEmpty() }.forEach { showPill(context, it) }
+            Kind.PILL -> st.day?.pills.orEmpty().filter { it.time == time && it.pending }.forEach { showPill(context, it) }
             else -> {
                 val slot = when (kind) { Kind.BREAKFAST -> s.breakfast; Kind.LUNCH -> s.lunch; else -> s.dinner }
                 // Уже записали еду за последние два часа — значит, не забыли
@@ -173,7 +205,13 @@ object Reminders {
     /** «+ Стакан» в уведомлении: записать воду и показать, сколько стало. */
     suspend fun addWater(context: Context) {
         FitterRepository.load(context)
-        withTimeoutOrNull(8000) { FitterRepository.addWater(context, GLASS) }
+        val saved = withTimeoutOrNull(8000) { FitterRepository.addWater(context, GLASS) } == true
+        if (!saved) {
+            post(context, ID_WATER, base(context, CH_WATER, R.drawable.ic_nav_glass, R.drawable.ic_water, WATER_BLUE)
+                .setContentTitle(tr("Не удалось подтвердить запись воды", "Couldn't confirm water entry"))
+                .setContentText(tr("Проверь связь и обнови дневник перед повтором", "Check your connection and refresh the diary before retrying")))
+            return
+        }
         val sum = FitterRepository.load(context).summary ?: return cancel(context, ID_WATER)
         val next = nextWater(ReminderPrefs.load(context), ZonedDateTime.now(zone))
         val done = sum.water >= goal(sum)
@@ -199,7 +237,13 @@ object Reminders {
     suspend fun markPill(context: Context, id: String, time: String, s: String, name: String) {
         val nid = pillId(id, time)
         FitterRepository.load(context)
-        withTimeoutOrNull(8000) { FitterRepository.markPill(context, id, time, s) }
+        val saved = withTimeoutOrNull(8000) { FitterRepository.markPill(context, id, time, s) } == true
+        if (!saved) {
+            post(context, nid, base(context, CH_PILLS, R.drawable.ic_nav_pill, R.drawable.ic_pill, PILL_PINK)
+                .setContentTitle(tr("Не удалось подтвердить отметку", "Couldn't confirm the mark"))
+                .setContentText(tr("Проверь связь и обнови дневник перед повтором", "Check your connection and refresh the diary before retrying")))
+            return
+        }
         post(
             context, nid,
             base(context, CH_PILLS, R.drawable.ic_nav_pill, R.drawable.ic_pill, PILL_PINK)
@@ -370,7 +414,8 @@ class ReminderReceiver : BroadcastReceiver() {
 /** После перезагрузки телефона и обновления приложения будильники пропадают — ставим заново. */
 class ReminderBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent.action == Intent.ACTION_TIME_CHANGED || intent.action == Intent.ACTION_TIMEZONE_CHANGED || intent.action == Intent.ACTION_DATE_CHANGED) {
+            Reminders.clearAlarmState(context.applicationContext)
             Reminders.schedule(context.applicationContext)
         }
     }

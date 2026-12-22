@@ -115,13 +115,13 @@ fun SettingsScreen(summary: Summary?, onBack: () -> Unit) {
     }
 
     LazyColumn(
-        Modifier.fillMaxSize().screenBg(),
+        Modifier.fillMaxSize().screenBg().statusBarsPadding(),
         contentPadding = PaddingValues(start = Side, end = Side, bottom = 130.dp),
     ) {
         item {
             Text(
                 tr("Настройки", "Settings"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = t.text, letterSpacing = (-0.8).sp,
-                modifier = Modifier.statusBarsPadding().padding(start = 2.dp, top = 14.dp, bottom = 4.dp),
+                modifier = Modifier.padding(start = 2.dp, top = 14.dp, bottom = 4.dp),
             )
         }
         item {
@@ -362,13 +362,13 @@ private fun RemindersScreen(onBack: () -> Unit) {
     }
 
     LazyColumn(
-        Modifier.fillMaxSize().screenBg(),
+        Modifier.fillMaxSize().screenBg().statusBarsPadding(),
         contentPadding = PaddingValues(start = Side, end = Side, bottom = 130.dp),
     ) {
         item {
             Text(
                 tr("‹ Настройки", "‹ Settings"), color = t.hint, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                modifier = Modifier.statusBarsPadding().padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onBack).padding(vertical = 6.dp, horizontal = 2.dp),
+                modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onBack).padding(vertical = 6.dp, horizontal = 2.dp),
             )
             Text(tr("Напоминания", "Reminders"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = t.text, letterSpacing = (-0.8).sp, modifier = Modifier.padding(start = 2.dp, top = 2.dp, bottom = 4.dp))
         }
@@ -402,7 +402,7 @@ private fun RemindersScreen(onBack: () -> Unit) {
                     ToggleRow(tr("Молчать, когда норма выпита", "Stay quiet once the goal is reached"), s.waterQuietDone) { save(s.copy(waterQuietDone = it)) }
                 }
             }
-            Note(tr("В уведомлении — сколько выпито и кнопка «＋ Стакан 250 мл»: вода запишется сразу. «Через 30 мин» — напомнить позже", "The notification shows how much you've had and a “＋ Glass 250 ml” button: the water is logged right away. “In 30 min” reminds you later"))
+            Note(tr("В уведомлении — сколько выпито и кнопка «＋ Стакан 250 мл»: запись подтверждается после связи с сервером. «Через 30 мин» — напомнить позже", "The notification shows how much you've had and a “＋ Glass 250 ml” button: the entry is confirmed by the server. “In 30 min” reminds you later"))
         }
 
         item {
@@ -428,7 +428,7 @@ private fun RemindersScreen(onBack: () -> Unit) {
             Card {
                 ToggleRow(tr("Напоминать о таблетках", "Remind me about pills"), s.pills) { save(s.copy(pills = it)) }
             }
-            Note(tr("Список и время — те же, что в боте (/pills). В уведомлении сразу можно нажать «✓ Принял» или «Пропустить»", "The list and times are the same as in the bot (/pills). In the notification you can tap “✓ Taken” or “Skip” right away"))
+            Note(tr("Список и время — те же, что в боте (/pills). Android может доставить уведомление позже заданного времени. Для критически важных лекарств используй дополнительное напоминание.", "The list and times are the same as in the bot (/pills). Android may deliver notifications late. Use an additional reminder for time-critical medication."))
         }
 
         if (s.any) item {

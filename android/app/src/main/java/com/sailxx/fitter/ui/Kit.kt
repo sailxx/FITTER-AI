@@ -21,9 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -41,7 +38,7 @@ import androidx.compose.ui.unit.sp
 val Side = 20.dp
 /** Расстояние между карточками. */
 val Gap = 12.dp
-val CardShape = RoundedCornerShape(24.dp)
+val CardShape = RoundedCornerShape(20.dp)
 
 /** Карточка: фон карточки, мягкая тень в светлой теме, без рамки. */
 @Composable
@@ -53,21 +50,13 @@ fun Modifier.calCard(shape: RoundedCornerShape = CardShape): Modifier {
         .background(t.card)
 }
 
-/** Фон экрана. В тёмной теме, как у Cal AI, сверху справа лёгкое сиреневое свечение. */
+/** Единый нейтральный фон всех экранов. */
 @Composable
-fun Modifier.screenBg(): Modifier {
-    val t = LocalTokens.current
-    return this.background(t.bg).then(
-        if (!t.dark) Modifier else Modifier.drawBehind {
-            val c = Offset(size.width * 0.85f, 0f)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF2E2A3A), Color(0x002E2A3A)), center = c, radius = size.width * 1.1f), radius = size.width * 1.1f, center = c)
-        },
-    )
-}
+fun Modifier.screenBg(): Modifier = background(LocalTokens.current.bg)
 
 /** Тёмная подложка кнопок в шапке — как кружки рядом с логотипом Cal AI. */
 @Composable
-fun chipColor(): Color = LocalTokens.current.let { if (it.dark) Color(0xFF0F0F12) else it.card }
+fun chipColor(): Color = LocalTokens.current.let { it.card }
 
 /** Заголовок раздела: крупное название, подпись и что-то справа (кнопки, счётчик). */
 @Composable

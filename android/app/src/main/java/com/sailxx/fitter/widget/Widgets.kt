@@ -134,8 +134,8 @@ private fun Img(@DrawableRes res: Int, size: Dp, modifier: GlanceModifier = Glan
     Image(ImageProvider(res), contentDescription = null, modifier = modifier.size(size))
 
 @Composable
-private fun Bmp(bmp: android.graphics.Bitmap, w: Dp, h: Dp, modifier: GlanceModifier = GlanceModifier) =
-    Image(ImageProvider(bmp), contentDescription = null, modifier = modifier.size(w, h))
+private fun Bmp(bmp: android.graphics.Bitmap, w: Dp, h: Dp, modifier: GlanceModifier = GlanceModifier, description: String? = null) =
+    Image(ImageProvider(bmp), contentDescription = description, modifier = modifier.size(w, h))
 
 @Composable
 private fun SignIn(g: Skin) {
@@ -488,7 +488,7 @@ class MacrosWidget : FitterWidget() {
 
 /** Ближайший неотмеченный приём: по времени из сводки, иначе первый неотмеченный. */
 private fun nextDose(s: Summary, st: AppState) = run {
-    val doses = st.day?.pills.orEmpty().filter { it.s.isEmpty() }
+    val doses = st.day?.pills.orEmpty().filter { it.pending }
     doses.firstOrNull { it.time == s.pillNext } ?: doses.firstOrNull()
 }
 
@@ -535,9 +535,10 @@ class PillsWidget : FitterWidget() {
             Spacer(GlanceModifier.defaultWeight())
             val next = nextDose(s, st)
             if (next == null) {
-                T(tr("Все приняты ✅", "All taken ✅"), sp(13f, k), g.ink, bold = true)
+                val label = if (st.day?.pills.isNullOrEmpty()) tr("Нет данных о приёмах", "Dose data unavailable") else tr("Все отмечены ✅", "All accounted for ✅")
+                T(label, sp(13f, k), g.ink, bold = true)
             } else {
-                T(tr("Следующая в ${next.time}: ${next.name}", "Next at ${next.time}: ${next.name}"), sp(13f, k), g.ink, bold = true)
+                T(tr("Не отмечено: ${next.time} ${next.name}", "Not marked: ${next.time} ${next.name}"), sp(13f, k), g.ink, bold = true)
             }
         }
     }
@@ -605,7 +606,11 @@ class WeekWidget : FitterWidget() {
             }
             Spacer(GlanceModifier.height(dp(8f, k)))
             if (week.size == 7) {
-                Bmp(weekBitmap(g, week.map { if (it.meals > 0) it.kcal else 0 }, s.targets.kcal, todayIdx, w.px(ctx), chartH.px(ctx), ctx.density()), w, chartH)
+                val chartDescription = week.mapIndexed { i, day ->
+                    if (day.meals > 0) tr("${WD[i]}: ${n(day.kcal)} килокалорий", "${WD[i]}: ${n(day.kcal)} kilocalories")
+                    else tr("${WD[i]}: нет записей", "${WD[i]}: no entries")
+                }.joinToString("; ")
+                Bmp(weekBitmap(g, week.map { if (it.meals > 0) it.kcal else 0 }, s.targets.kcal, todayIdx, w.px(ctx), chartH.px(ctx), ctx.density()), w, chartH, description = chartDescription)
                 Spacer(GlanceModifier.height(dp(4f, k)))
                 Row(GlanceModifier.fillMaxWidth()) {
                     WD.forEachIndexed { i, d ->
@@ -678,8 +683,9 @@ private suspend fun refreshWidgets(context: Context, widget: GlanceAppWidget, re
  */
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        FitterRepository.refresh(applicationContext)
-        return Result.success()
+        if (FitterRepository.token(applicationContext) == null) return Result.success()
+        val ok = FitterRepository.refresh(applicationContext)
+        return if (ok || FitterRepository.token(applicationContext) == null) Result.success() else Result.retry()
     }
 
     companion object {

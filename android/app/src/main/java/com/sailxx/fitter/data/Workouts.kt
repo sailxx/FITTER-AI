@@ -3,6 +3,7 @@ package com.sailxx.fitter.data
 import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
@@ -76,6 +77,8 @@ object WorkoutStore {
                 prefs(context).edit { putString("workouts", j.toString()) }
                 _state.value = parsed
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "workouts failed", e)
             _state.value = _state.value.copy(loaded = true)
@@ -84,15 +87,15 @@ object WorkoutStore {
 
     /** Сохранить тренировку (новую или исправленную). Ошибки сети — наверх, экран покажет. */
     suspend fun save(context: Context, w: Workout) {
-        val token = FitterRepository.token(context) ?: return
+        val token = FitterRepository.token(context) ?: throw UnauthorizedException()
         Api.workoutSave(token, w.date, toJson(w))
         refresh(context)
     }
 
     suspend fun delete(context: Context, w: Workout) {
-        val token = FitterRepository.token(context) ?: return
-        _state.value = _state.value.copy(list = _state.value.list.filter { it.id != w.id })
+        val token = FitterRepository.token(context) ?: throw UnauthorizedException()
         Api.workoutDelete(token, FitterRepository.today(context), w.id)
+        FitterRepository.withSession(context, token) { _state.value = _state.value.copy(list = _state.value.list.filter { it.id != w.id }) }
         refresh(context)
     }
 
@@ -104,9 +107,9 @@ object WorkoutStore {
     }
 
     suspend fun deleteCustom(context: Context, e: Exercise) {
-        val token = FitterRepository.token(context) ?: return
-        _state.value = _state.value.copy(custom = _state.value.custom.filter { it.id != e.id })
+        val token = FitterRepository.token(context) ?: throw UnauthorizedException()
         Api.exerciseDelete(token, FitterRepository.today(context), e.id)
+        FitterRepository.withSession(context, token) { _state.value = _state.value.copy(custom = _state.value.custom.filter { it.id != e.id }) }
         refresh(context)
     }
 

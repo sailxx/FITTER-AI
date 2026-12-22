@@ -587,7 +587,7 @@ private fun ExercisePicker(custom: List<Exercise>, history: List<Workout>, onPic
             title = { Text(tr("Удалить «${e.name}»?", "Delete “${e.name}”?"), color = t.text) },
             text = { Text(tr("Из списка своих упражнений. Записанные тренировки останутся", "From your custom exercises. Logged workouts will stay"), color = t.hint) },
             confirmButton = {
-                TextButton({ toDelete = null; scope.launch { runCatching { WorkoutStore.deleteCustom(context, e) } } }) { Text(tr("Удалить", "Delete"), color = Palette.Danger) }
+                TextButton({ toDelete = null; scope.launch { try { WorkoutStore.deleteCustom(context, e) } catch (ex: CancellationException) { throw ex } catch (ex: Exception) { android.widget.Toast.makeText(context, tr("Не удалось удалить упражнение. Проверь связь", "Could not delete the exercise. Check your connection"), android.widget.Toast.LENGTH_LONG).show() } } }) { Text(tr("Удалить", "Delete"), color = Palette.Danger) }
             },
             dismissButton = { TextButton({ toDelete = null }) { Text(tr("Отмена", "Cancel"), color = t.text) } },
         )

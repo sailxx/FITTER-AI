@@ -78,13 +78,13 @@ data class Tokens(
     val dark: Boolean,
 )
 
-// Чистый белый фон в светлой теме и OLED-чёрный в тёмной; карточки чуть отличаются от фона
+// Нейтральные поверхности с читаемыми подписями в обеих темах.
 private val LightTokens = Tokens(
-    bg = Color.White, card = Color(0xFFF4F4F6), text = Color(0xFF111114), hint = Color(0xFF8A8A94),
+    bg = Color.White, card = Color(0xFFF4F4F6), text = Color(0xFF111114), hint = Color(0xFF686872),
     line = Color(0x14111114), edge = Color(0x0A111114), fill = Color(0x0D111114), shadow = false, dark = false,
 )
 private val DarkTokens = Tokens(
-    bg = Color.Black, card = Color(0xFF141417), text = Color(0xFFF4F4F6), hint = Color(0xFF9A9AA6),
+    bg = Color(0xFF0B0B0D), card = Color(0xFF19191D), text = Color(0xFFF4F4F6), hint = Color(0xFFAAAAB4),
     line = Color(0x14FFFFFF), edge = Color(0x0DFFFFFF), fill = Color(0x14FFFFFF), shadow = false, dark = true,
 )
 

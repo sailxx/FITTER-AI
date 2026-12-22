@@ -6,13 +6,13 @@
     <string name="today_widget_name">Today</string>
     <string name="today_widget_description">Calories, macros and water with a “+” button</string>
     <string name="water_widget_name">Water</string>
-    <string name="water_widget_description">Glasses of water with “+ glass” and “−” buttons</string>
+    <string name="water_widget_description">Water progress for the day</string>
     <string name="macros_widget_name">Macros</string>
     <string name="macros_widget_description">Protein, fat and carbs for the day</string>
     <string name="pills_widget_name">Pills</string>
     <string name="pills_widget_description">How many taken and when the next one is</string>
     <string name="photo_widget_name">Food photo</string>
-    <string name="photo_widget_description">Opens the bot to send a photo of your food</string>
+    <string name="photo_widget_description">Open the camera to photograph food</string>
     <string name="left_widget_name">Left</string>
     <string name="left_widget_description">Remaining calories in a small ring</string>
     <string name="week_widget_name">Week</string>
