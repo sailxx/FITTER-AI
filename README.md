@@ -127,7 +127,7 @@ Your diary goes wherever you go. Log meals directly in the app, track water, wor
 
 ## Commands
 
-<p align="center"><img src="assets/readme/commands-en.svg" width="100%" alt="Fitter commands grouped by use"></p>
+<p align="center"><img src="assets/readme/commands-en.svg" width="680" alt="Fitter commands grouped by use"></p>
 
 Start with `/start`. Use `/today` for your diary, `/water` for hydration, or `/advice` for meal ideas.
 
@@ -153,7 +153,7 @@ Start with `/start`. Use `/today` for your diary, `/water` for hydration, or `/a
 
 ## How it works
 
-<p align="center"><img src="assets/readme/engine-en.svg" width="100%" alt="Telegram, Cloudflare Worker, Gemini and diary storage"></p>
+<p align="center"><img src="assets/readme/engine-en.svg" width="760" alt="Telegram, Cloudflare Worker, Gemini and diary storage"></p>
 
 Cloudflare Workers handles the bot and synchronizes the diary. Gemini estimates nutrition, and Durable Objects and KV store diary data.
 
@@ -188,15 +188,13 @@ sequenceDiagram
 
 The whole server is a single file, [`worker.js`](worker.js), with zero dependencies.
 
-[Self-hosting guide](SETUP.md)
-
 </details>
 
 [Self-host Fitter](SETUP.md) · [Source code](worker.js)
 
 ## Security and privacy
 
-<p align="center"><img src="assets/readme/privacy-en.svg" width="100%" alt="Your diary stays yours"></p>
+<p align="center"><img src="assets/readme/privacy-en.svg" width="680" alt="Your diary stays yours"></p>
 
 - The webhook only accepts requests with Telegram’s secret header.
 - The diary checks Telegram’s cryptographic signature, so nobody can open someone else’s data.
@@ -205,9 +203,9 @@ The whole server is a single file, [`worker.js`](worker.js), with zero dependenc
 
 More: [privacy policy](https://sailxx.github.io/FITTER-AI/privacy.html).
 
-## Roadmap
+## Project timeline
 
-<p align="center"><img src="assets/readme/growth-en.svg" width="100%" alt="Fitter release milestones"></p>
+<p align="center"><img src="assets/readme/growth-en.svg" width="760" alt="Fitter release milestones"></p>
 
 <details>
 <summary>Release history</summary>
@@ -218,8 +216,6 @@ More: [privacy policy](https://sailxx.github.io/FITTER-AI/privacy.html).
 - [x] **v3.0** Product: a standalone Android app with widgets
 - [x] **v3.8** English and Russian everywhere: bot, diary, Android app, widgets and website, with a language switch
 - [x] **v3.12** One-time Android sign-in codes, device revocation and faster diary sync
-
-Full history: [CHANGELOG.md](CHANGELOG.md) ([in Russian](CHANGELOG.ru.md)).
 
 </details>
 
